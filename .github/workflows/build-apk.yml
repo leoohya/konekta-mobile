@@ -124,7 +124,10 @@ jobs:
             adb shell screenrecord --time-limit 170 /sdcard/konekta-demo.mp4 &
             maestro test .maestro --format junit --output maestro-report.xml --test-output-dir maestro-results || true
             adb shell pkill -l -2 screenrecord || true
-            sleep 3
+            # Give screenrecord time to finalise the mp4 (moov atom) —
+            # under slow TCG emulation 3 s was not enough (run #8 video
+            # was truncated/unplayable).
+            sleep 10
             adb pull /sdcard/konekta-demo.mp4 ./konekta-demo.mp4 || true
 
       - name: Upload emulator artifacts
