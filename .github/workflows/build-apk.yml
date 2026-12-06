@@ -58,8 +58,11 @@ jobs:
         env:
           CI: '1'
 
+      # Run #4 failed here ("Directory ... does not contain a Gradle build"):
+      # gradlew must run from inside android/, not the repo root.
       - name: Build debug APK
-        run: ./android/gradlew :app:assembleDebug --no-daemon
+        working-directory: android
+        run: ./gradlew :app:assembleDebug --no-daemon
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false
 
