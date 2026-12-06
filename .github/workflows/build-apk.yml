@@ -58,6 +58,24 @@ jobs:
         env:
           CI: '1'
 
+      # Run #10 proved the debug APK ships WITHOUT the JS bundle: the
+      # emulator showed the Expo "Development Build" launcher (needs a
+      # Metro dev server) and the app UI never appeared. prebuild sets
+      # debuggableVariants = ["debug"] by default, which skips bundling
+      # for debug. Empty it so export:embed bundles the JS into the
+      # debug APK too — the APK then works standalone (CI emulator and
+      # real phones) with no Metro server.
+      - name: Bundle JS into debug APK
+        run: |
+          python3 - <<'EOF'
+          p = 'android/app/build.gradle'
+          s = open(p).read()
+          assert 'debuggableVariants = []' not in s, 'already patched'
+          s = s.replace('react {\n', 'react {\n    debuggableVariants = []\n', 1)
+          open(p, 'w').write(s)
+          print('patched: debuggableVariants = []')
+          EOF
+
       # Run #4 failed here ("Directory ... does not contain a Gradle build"):
       # gradlew must run from inside android/, not the repo root.
       - name: Build debug APK
@@ -123,7 +141,7 @@ jobs:
             # Demo video (max ~170s, under Maestro's run) while the flows run.
             adb shell screenrecord --time-limit 170 /sdcard/konekta-demo.mp4 &
             maestro test .maestro --format junit --output maestro-report.xml --test-output-dir maestro-results || true
-            adb shell pkill -l -2 screenrecord || true
+            adb shell pkill -2 screenrecord || true
             # Give screenrecord time to finalise the mp4 (moov atom) —
             # under slow TCG emulation 3 s was not enough (run #8 video
             # was truncated/unplayable).
