@@ -3,6 +3,12 @@ appId: app.konekta.mobile
 ---
 - launchApp:
     clearState: true
+# Under TCG software emulation (CI, no KVM) the app needs minutes to
+# start (run #8: both flows failed in ~45 s while it was still
+# initialising), so wait up to 5 min for the tab bar first.
+- extendedWaitUntil:
+    visible: "Merchant"
+    timeout: 300000
 - tapOn: "Merchant"
 - assertVisible: "Merchant Mode"
 - takeScreenshot: "02-merchant"

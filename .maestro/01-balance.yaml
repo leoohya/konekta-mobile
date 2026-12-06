@@ -5,6 +5,13 @@ appId: app.konekta.mobile
 ---
 - launchApp:
     clearState: true
+# Under TCG software emulation (CI, no KVM) the app needs minutes to
+# start: wait up to 5 min for the first element instead of asserting
+# immediately (run #8 failed both flows in ~45 s while the app was
+# still initialising).
+- extendedWaitUntil:
+    visible: "Wallet"
+    timeout: 300000
 - assertVisible: "Wallet"
 - assertVisible: "SOL Price"
 - takeScreenshot: "01-balance"
