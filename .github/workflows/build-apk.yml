@@ -39,8 +39,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # No setup-android step: ubuntu-latest runners ship with the Android SDK
+      # preinstalled (ANDROID_HOME/ANDROID_SDK_ROOT already set) and Gradle
+      # finds it automatically. android-actions/setup-android@v3 failed all
+      # three runs at this step (run #3, 6 Dec 11:21 WIB), so it is dropped.
 
       - name: Install dependencies
         run: npm ci
