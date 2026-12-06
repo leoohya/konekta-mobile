@@ -1,0 +1,33 @@
+# Konekta Mobile — Maestro flow: connect wallet via Mobile Wallet Adapter.
+# Runs FIRST (00-) so the emulator job's 170s screen recording captures
+# the wallet flow — the demo video must show the wallet flow on the
+# emulator with Fake Wallet (a track requirement the balance/tabs flows
+# do not cover). Fake Wallet is installed by the emulator job before
+# Maestro runs. Each step below is best-effort under TCG software
+# emulation (CI, no KVM): if the authorize screen shows different
+# wording, the flow fails and the screenshot + screen-hierarchy in the
+# artifact show the real screen, which is what the next fix needs.
+appId: app.konekta.mobile
+---
+- launchApp:
+    clearState: true
+# App boot under TCG takes minutes: wait up to 5 min for the connect
+# button instead of asserting immediately (same lesson as run #8).
+- extendedWaitUntil:
+    visible: "Connect Wallet"
+    timeout: 300000
+- tapOn: "Connect Wallet"
+# MWA connect() opens the wallet app (Fake Wallet on the emulator).
+# Its authorize screen has an "Authorize" button; wait up to 2 min
+# for it to appear (TCG is slow), then approve.
+- extendedWaitUntil:
+    visible: "Authorize"
+    timeout: 120000
+- tapOn: "Authorize"
+# Back in the app: "Disconnect" only renders when a wallet is
+# connected, so it is the connected-state assertion.
+- extendedWaitUntil:
+    visible: "Disconnect"
+    timeout: 120000
+- assertVisible: "Disconnect"
+- takeScreenshot: "00-wallet"
