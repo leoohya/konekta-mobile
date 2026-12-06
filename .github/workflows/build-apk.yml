@@ -154,6 +154,16 @@ jobs:
             # was truncated/unplayable).
             sleep 10
             adb pull /sdcard/konekta-demo.mp4 ./konekta-demo.mp4 || true
+            # Wallet demo video: the main recording can never capture the
+            # wallet connect (cold boot under TCG takes minutes, past the
+            # 170s window), so record the warm-app connect flow
+            # separately, right after the main run. Best effort: if the
+            # app died or the emulator went offline, this just skips.
+            adb shell screenrecord --time-limit 170 /sdcard/konekta-demo-wallet.mp4 &
+            maestro test .maestro-demo --format junit --output maestro-report-demo.xml --test-output-dir maestro-results-demo || true
+            adb shell pkill -2 screenrecord || true
+            sleep 10
+            adb pull /sdcard/konekta-demo-wallet.mp4 ./konekta-demo-wallet.mp4 || true
 
       - name: Upload emulator artifacts
         if: always()
@@ -164,4 +174,7 @@ jobs:
             maestro-results/
             maestro-report.xml
             konekta-demo.mp4
+            maestro-results-demo/
+            maestro-report-demo.xml
+            konekta-demo-wallet.mp4
           if-no-files-found: warn
