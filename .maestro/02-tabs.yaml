@@ -3,12 +3,24 @@ appId: app.konekta.mobile
 ---
 - launchApp:
     clearState: true
+# Run #13: the app boots to the real UI, but a "System UI isn't
+# responding" ANR dialog covers the screen and Maestro treats occluded
+# elements as not visible, so every wait times out. Dismiss the dialog
+# first (tapping "Wait" lets the starved system continue); optional so
+# the flow still works when no dialog appears. Repeat the tap before
+# later asserts — the dialog can reappear while the app settles.
+- tapOn:
+    text: "Wait"
+    optional: true
 # Under TCG software emulation (CI, no KVM) the app needs minutes to
 # start (run #8: both flows failed in ~45 s while it was still
 # initialising), so wait up to 5 min for the tab bar first.
 - extendedWaitUntil:
     visible: "Merchant"
     timeout: 300000
+- tapOn:
+    text: "Wait"
+    optional: true
 - tapOn: "Merchant"
 - assertVisible: "Merchant Mode"
 - takeScreenshot: "02-merchant"

@@ -11,11 +11,23 @@ appId: app.konekta.mobile
 ---
 - launchApp:
     clearState: true
+# Run #13: the app boots to the real UI, but a "System UI isn't
+# responding" ANR dialog covers the screen and Maestro treats occluded
+# elements as not visible, so every wait times out. Dismiss the dialog
+# first (tapping "Wait" lets the starved system continue); optional so
+# the flow still works when no dialog appears. Repeat the tap before
+# later steps — the dialog can reappear while the app settles.
+- tapOn:
+    text: "Wait"
+    optional: true
 # App boot under TCG takes minutes: wait up to 5 min for the connect
 # button instead of asserting immediately (same lesson as run #8).
 - extendedWaitUntil:
     visible: "Connect Wallet"
     timeout: 300000
+- tapOn:
+    text: "Wait"
+    optional: true
 - tapOn: "Connect Wallet"
 # MWA connect() opens the wallet app (Fake Wallet on the emulator).
 # Its authorize screen has an "Authorize" button; wait up to 2 min
@@ -29,5 +41,8 @@ appId: app.konekta.mobile
 - extendedWaitUntil:
     visible: "Disconnect"
     timeout: 120000
+- tapOn:
+    text: "Wait"
+    optional: true
 - assertVisible: "Disconnect"
 - takeScreenshot: "00-wallet"
