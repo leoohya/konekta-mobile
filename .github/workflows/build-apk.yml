@@ -76,11 +76,18 @@ jobs:
           print('patched: debuggableVariants = []')
           EOF
 
+      # Run #11 proved a debug APK boots into the expo-dev-client
+      # launcher (DevLauncherActivity) even WITH the JS bundle embedded
+      # — a debug build is a dev build, it never boots straight into
+      # the app. A release build excludes the dev launcher and boots
+      # directly into the bundled app, so build release from now on.
+      # (Expo's template already signs release with the debug keystore,
+      # so no signing setup is needed for this demo APK.)
       # Run #4 failed here ("Directory ... does not contain a Gradle build"):
       # gradlew must run from inside android/, not the repo root.
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: android
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleRelease --no-daemon
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false
 
@@ -88,7 +95,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: konekta-mobile-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
   emulator:
@@ -137,7 +144,7 @@ jobs:
             # Fake Wallet (Solana Mobile's test wallet) — needed to exercise
             # the Mobile Wallet Adapter connect flow on an emulator.
             npx --yes solana-mobile@latest device install fakewallet || echo "Fake Wallet install failed — continuing without it"
-            adb install -r apk/app-debug.apk
+            adb install -r apk/app-release.apk
             # Demo video (max ~170s, under Maestro's run) while the flows run.
             adb shell screenrecord --time-limit 170 /sdcard/konekta-demo.mp4 &
             maestro test .maestro --format junit --output maestro-report.xml --test-output-dir maestro-results || true
