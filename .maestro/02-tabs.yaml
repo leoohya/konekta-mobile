@@ -31,5 +31,12 @@ appId: app.konekta.mobile
 - assertVisible: "Payment Receipts"
 - takeScreenshot: "04-history"
 - tapOn: "Balance"
+# Run #14: "SOL Price" failed here too — the card is below the fold on
+# the 320x640 emulator screen. Scroll it into view before asserting.
+- scrollUntilVisible:
+    element:
+      text: "SOL Price"
+    timeout: 30000
+    direction: DOWN
 - assertVisible: "SOL Price"
 - takeScreenshot: "05-balance-again"

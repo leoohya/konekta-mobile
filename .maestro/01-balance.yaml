@@ -25,5 +25,13 @@ appId: app.konekta.mobile
     text: "Wait"
     optional: true
 - assertVisible: "Wallet"
+# Run #14: "SOL Price" failed — the SOL Price card sits below the
+# Balance card and is below the fold on the 320x640 emulator screen.
+# Scroll it into view before asserting.
+- scrollUntilVisible:
+    element:
+      text: "SOL Price"
+    timeout: 30000
+    direction: DOWN
 - assertVisible: "SOL Price"
 - takeScreenshot: "01-balance"
