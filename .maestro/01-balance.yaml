@@ -1,0 +1,10 @@
+# Konekta Mobile — Maestro flows for the emulator job in CI.
+# Each flow launches the app by package id and taps through the tabs.
+# Screenshots land in maestro-results/ and are uploaded as artifacts.
+appId: app.konekta.mobile
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Wallet"
+- assertVisible: "SOL Price"
+- takeScreenshot: "01-balance"

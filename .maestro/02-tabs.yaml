@@ -1,0 +1,17 @@
+# Konekta Mobile — tab tour: Merchant, Receive, History, back to Balance.
+appId: app.konekta.mobile
+---
+- launchApp:
+    clearState: true
+- tapOn: "Merchant"
+- assertVisible: "Merchant Mode"
+- takeScreenshot: "02-merchant"
+- tapOn: "Receive"
+- assertVisible: "Receive"
+- takeScreenshot: "03-receive"
+- tapOn: "History"
+- assertVisible: "Payment Receipts"
+- takeScreenshot: "04-history"
+- tapOn: "Balance"
+- assertVisible: "SOL Price"
+- takeScreenshot: "05-balance-again"
