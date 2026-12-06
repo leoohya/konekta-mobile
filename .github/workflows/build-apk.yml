@@ -7,7 +7,7 @@
 # What the workflow does:
 #   build    — type-check, unit tests, Expo prebuild, Gradle assembleDebug,
 #              uploads app-debug.apk as an artifact.
-#   emulator — boots an Android emulator (API 34), installs the Solana Mobile
+#   emulator — boots an Android emulator (API 30), installs the Solana Mobile
 #              Fake Wallet + the APK, runs Maestro flows (screenshots), records
 #              a demo video with adb screenrecord, uploads everything.
 #              Marked continue-on-error: the APK build is the deliverable; the
@@ -99,12 +99,19 @@ jobs:
 
       - name: Boot emulator, install Fake Wallet + APK, run Maestro, record demo
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub runners have no KVM: the emulator refuses software
+          # emulation unless this is set (run #7 log: "Software CPU
+          # emulation (-accel off) is not supported... set
+          # ANDROID_I_WANT_MY_TCG=yes"). TCG is slow, so the boot
+          # timeout is raised as well.
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 30
           target: default
           arch: x86_64
           force-avd-creation: false
-          emulator-boot-timeout: 1500
+          emulator-boot-timeout: 2400
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
