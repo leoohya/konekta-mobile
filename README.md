@@ -23,9 +23,11 @@ Build the APK:
 
 ```bash
 npx expo prebuild --platform android
-./android/gradlew :app:assembleDebug
-# APK: android/app/build/outputs/apk/debug/app-debug.apk
+./android/gradlew :app:assembleRelease
+# APK: android/app/build/outputs/apk/release/app-release.apk
 ```
+
+Or grab the ready-made APK from the [v0.2.0 release](https://github.com/leoohya/konekta-mobile/releases/tag/v0.2.0) (`run16-apk.zip` — unzip it to get `app-release.apk`, a verified release build: Maestro 3/3 passed on the CI emulator, wallet connect via MWA + Fake Wallet verified).
 
 Or push to `main` — the workflow in `.github/workflows/build-apk.yml` type-checks, tests, builds the APK, and (best-effort) boots an emulator with Fake Wallet, runs Maestro flows for screenshots, and records a demo video. Download the APK from the workflow's `konekta-mobile-apk` artifact.
 
@@ -58,11 +60,11 @@ Implementation: `src/lib/coingecko.ts` (fetch with retries + parsing) and `src/s
 
 ## Screenshots
 
-> Screenshots are captured by the CI emulator job (Maestro flows in `.maestro/`) — the build machine for this repo has no Android emulator. Replace the placeholders below with the captures from the `konekta-mobile-emulator` artifact once CI has run.
+> Captured by the CI emulator job (Maestro flows in `.maestro/`) on run #16 — the wallet connect, balance with live SOL price, merchant, receive, and history screens, all from the verified release build.
 
 | Balance | Merchant | Receive | History |
 | --- | --- | --- | --- |
-| ![Balance — placeholder](docs/screenshots/01-balance.png) | ![Merchant — placeholder](docs/screenshots/02-merchant.png) | ![Receive — placeholder](docs/screenshots/03-receive.png) | ![History — placeholder](docs/screenshots/04-history.png) |
+| ![Balance](docs/screenshots/01-balance.png) | ![Merchant](docs/screenshots/02-merchant.png) | ![Receive](docs/screenshots/03-receive.png) | ![History](docs/screenshots/04-history.png) |
 
 ## What was built from 1 Dec onwards
 
@@ -78,6 +80,6 @@ The entire app is new work, built 6 Dec 2026 for this hackathon. It descends fro
 
 ## Known limits
 
-- No real transactions were sent during development; the send flow is verified by unit tests + the CI build, and the MWA connect + Fake Wallet flow is exercised by the CI emulator job — it has not been run on a physical Seeker phone.
+- No real transactions were sent during development; the send flow is verified by unit tests + the CI build, and the MWA connect + Fake Wallet flow is exercised by the CI emulator job — run #16 passed all Maestro flows (3/3) including the wallet connect, and the demo video shows it. It has not been run on a physical Seeker phone.
 - A mainnet send has never been tested with real funds (and must not be — the red confirmation panel is the safeguard).
-- Screenshots and the demo video come from CI (see above); the demo video is recorded with `adb screenrecord` during the Maestro flows (max ~170s, under the 3-minute limit).
+- Screenshots and the demo video come from CI (see above); the wallet demo video (`konekta-demo-wallet.mp4`, 136s) is recorded separately after the main Maestro run, once the app is warm — it shows the full connect flow with no ANR dialog. The main run's recording (`konekta-demo.mp4`) still starts with an ANR dialog and is not the demo video.
